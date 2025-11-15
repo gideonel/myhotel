@@ -1,0 +1,224 @@
+{
+  "generatedAt": "2025-11-13T19:42:41.956Z",
+  "totalDependencies": 36,
+  "unusedCount": 0,
+  "unusedDependencies": [],
+  "details": {
+    "@heroicons/react": {
+      "used": true,
+      "matches": [
+        "F:\\test\\test\\Mr Osita\\Hotel\\package-lock.json"
+      ]
+    },
+    "@paystack/paystack-sdk": {
+      "used": true,
+      "matches": [
+        "F:\\test\\test\\Mr Osita\\Hotel\\lib\\paystack.ts"
+      ]
+    },
+    "@react-email/components": {
+      "used": true,
+      "matches": [
+        "F:\\test\\test\\Mr Osita\\Hotel\\emails\\AdminReservationNotificationEmail.tsx"
+      ]
+    },
+    "@react-email/render": {
+      "used": true,
+      "matches": [
+        "F:\\test\\test\\Mr Osita\\Hotel\\lib\\email.ts"
+      ]
+    },
+    "@types/bcryptjs": {
+      "used": true,
+      "matches": [
+        "F:\\test\\test\\Mr Osita\\Hotel\\package-lock.json"
+      ]
+    },
+    "@types/jsonwebtoken": {
+      "used": true,
+      "matches": [
+        "F:\\test\\test\\Mr Osita\\Hotel\\package-lock.json"
+      ]
+    },
+    "bcryptjs": {
+      "used": true,
+      "matches": [
+        "F:\\test\\test\\Mr Osita\\Hotel\\app\\api\\auth\\reset-password\\confirm\\route.ts"
+      ]
+    },
+    "firebase": {
+      "used": true,
+      "matches": [
+        "F:\\test\\test\\Mr Osita\\Hotel\\lib\\firebase.ts"
+      ]
+    },
+    "jsonwebtoken": {
+      "used": true,
+      "matches": [
+        "F:\\test\\test\\Mr Osita\\Hotel\\package-lock.json"
+      ]
+    },
+    "lucide-react": {
+      "used": true,
+      "matches": [
+        "F:\\test\\test\\Mr Osita\\Hotel\\app\\reset-password\\page.tsx"
+      ]
+    },
+    "mongodb": {
+      "used": true,
+      "matches": [
+        "F:\\test\\test\\Mr Osita\\Hotel\\package-lock.json"
+      ]
+    },
+    "mongoose": {
+      "used": true,
+      "matches": [
+        "F:\\test\\test\\Mr Osita\\Hotel\\app\\api\\reservations\\route.ts"
+      ]
+    },
+    "next": {
+      "used": true,
+      "matches": [
+        "F:\\test\\test\\Mr Osita\\Hotel\\app\\activate-account\\page.tsx"
+      ]
+    },
+    "next-auth": {
+      "used": true,
+      "matches": [
+        "F:\\test\\test\\Mr Osita\\Hotel\\app\\admin\\layout.tsx"
+      ]
+    },
+    "nodemailer": {
+      "used": true,
+      "matches": [
+        "F:\\test\\test\\Mr Osita\\Hotel\\lib\\email.ts"
+      ]
+    },
+    "react": {
+      "used": true,
+      "matches": [
+        "F:\\test\\test\\Mr Osita\\Hotel\\app\\activate-account\\page.tsx"
+      ]
+    },
+    "react-dom": {
+      "used": true,
+      "matches": [
+        "F:\\test\\test\\Mr Osita\\Hotel\\components\\ui\\Modal.tsx"
+      ]
+    },
+    "react-email": {
+      "used": true,
+      "matches": [
+        "F:\\test\\test\\Mr Osita\\Hotel\\package-lock.json"
+      ]
+    },
+    "react-icons": {
+      "used": true,
+      "matches": [
+        "F:\\test\\test\\Mr Osita\\Hotel\\app\\admin\\dashboard\\page.tsx"
+      ]
+    },
+    "@tailwindcss/aspect-ratio": {
+      "used": true,
+      "matches": [
+        "F:\\test\\test\\Mr Osita\\Hotel\\package-lock.json"
+      ]
+    },
+    "@tailwindcss/forms": {
+      "used": true,
+      "matches": [
+        "F:\\test\\test\\Mr Osita\\Hotel\\package-lock.json"
+      ]
+    },
+    "@tailwindcss/postcss": {
+      "used": true,
+      "matches": [
+        "F:\\test\\test\\Mr Osita\\Hotel\\package-lock.json"
+      ]
+    },
+    "@tailwindcss/typography": {
+      "used": true,
+      "matches": [
+        "F:\\test\\test\\Mr Osita\\Hotel\\package-lock.json"
+      ]
+    },
+    "@testing-library/jest-dom": {
+      "used": true,
+      "matches": [
+        "F:\\test\\test\\Mr Osita\\Hotel\\package-lock.json"
+      ]
+    },
+    "@testing-library/react": {
+      "used": true,
+      "matches": [
+        "F:\\test\\test\\Mr Osita\\Hotel\\package-lock.json"
+      ]
+    },
+    "@types/jest": {
+      "used": true,
+      "matches": [
+        "F:\\test\\test\\Mr Osita\\Hotel\\package-lock.json"
+      ]
+    },
+    "@types/node": {
+      "used": true,
+      "matches": [
+        "F:\\test\\test\\Mr Osita\\Hotel\\package-lock.json"
+      ]
+    },
+    "@types/nodemailer": {
+      "used": true,
+      "matches": [
+        "F:\\test\\test\\Mr Osita\\Hotel\\package-lock.json"
+      ]
+    },
+    "@types/react": {
+      "used": true,
+      "matches": [
+        "F:\\test\\test\\Mr Osita\\Hotel\\package-lock.json"
+      ]
+    },
+    "@types/react-dom": {
+      "used": true,
+      "matches": [
+        "F:\\test\\test\\Mr Osita\\Hotel\\package-lock.json"
+      ]
+    },
+    "autoprefixer": {
+      "used": true,
+      "matches": [
+        "F:\\test\\test\\Mr Osita\\Hotel\\package-lock.json"
+      ]
+    },
+    "jest": {
+      "used": true,
+      "matches": [
+        "F:\\test\\test\\Mr Osita\\Hotel\\package-lock.json"
+      ]
+    },
+    "jest-environment-jsdom": {
+      "used": true,
+      "matches": [
+        "F:\\test\\test\\Mr Osita\\Hotel\\package-lock.json"
+      ]
+    },
+    "postcss": {
+      "used": true,
+      "matches": [
+        "F:\\test\\test\\Mr Osita\\Hotel\\package-lock.json"
+      ]
+    },
+    "tailwindcss": {
+      "used": true,
+      "matches": [
+        "F:\\test\\test\\Mr Osita\\Hotel\\package-lock.json"
+      ]
+    },
+    "ts-jest": {
+      "used": true,
+      "matches": [
+        "F:\\test\\test\\Mr Osita\\Hotel\\jest.config.cjs"
+      ]
+    }
+  }
+}

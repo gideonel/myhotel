@@ -1,0 +1,324 @@
+'use client';
+
+import { useState, useRef, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+import { useSession } from 'next-auth/react';
+import Button from '@/components/ui/Button';
+import Input from '@/components/ui/Input';
+
+interface ReservationFormProps {
+  roomId: string;
+  price: number;
+}
+
+export default function ReservationForm({ roomId, price }: ReservationFormProps) {
+  const router = useRouter();
+  const { data: session } = useSession();
+  const [loading, setLoading] = useState(false);
+  const [reservation, setReservation] = useState({
+    checkIn: '',
+    checkOut: '',
+    guests: 1,
+    specialRequests: ''
+  });
+  const [discountCode, setDiscountCode] = useState('');
+  const [discountPreview, setDiscountPreview] = useState<{ discountAmount: number; finalPrice?: number; message?: string } | null>(null);
+  const [bulk, setBulk] = useState(false);
+  const [quantity, setQuantity] = useState<number>(1);
+  const [roomType, setRoomType] = useState<string | null>(null);
+  const [availableCount, setAvailableCount] = useState<number | null>(null);
+
+  // Fetch room details to determine roomType
+  useEffect(() => {
+    let mounted = true;
+    (async () => {
+      try {
+        const resp = await fetch('/api/rooms');
+        const data = await resp.json();
+        if (!mounted) return;
+        if (resp.ok && data.rooms) {
+          const room = data.rooms.find((r: any) => String(r._id) === String(roomId));
+          if (room) {
+            setRoomType(room.type || null);
+          }
+        }
+      } catch (e) {
+        // ignore
+      }
+    })();
+    return () => { mounted = false; };
+  }, [roomId]);
+  const [applying, setApplying] = useState(false);
+  const [available, setAvailable] = useState<boolean | null>(null);
+  const [availabilityError, setAvailabilityError] = useState<string | null>(null);
+  const debounceTimer = useRef<number | null>(null);
+  const [error, setError] = useState('');
+
+  const checkAvailability = async (start?: string, end?: string) => {
+    setAvailabilityError(null);
+    if (!start || !end) {
+      setAvailable(null);
+      return;
+    }
+
+    try {
+      const res = await fetch(`/api/rooms/availability?roomId=${encodeURIComponent(roomId)}&start=${encodeURIComponent(start)}&end=${encodeURIComponent(end)}`);
+      const data = await res.json();
+      if (!res.ok) {
+        setAvailabilityError(data.error || 'Failed to check availability');
+        setAvailable(null);
+      } else {
+        setAvailable(Boolean(data.available));
+        // if bulk requested, also capture available count for this room type
+        if (bulk && roomType) {
+          // call server endpoint to compute available rooms by type for dates
+          try {
+            const resp = await fetch(`/api/rooms`);
+            const all = await resp.json();
+            if (resp.ok && all.rooms) {
+              const roomsOfType = all.rooms.filter((r: any) => r.type === roomType);
+              setAvailableCount(roomsOfType.length);
+            }
+          } catch (e) {
+            // ignore
+            setAvailableCount(null);
+          }
+        }
+      }
+    } catch (err: any) {
+      setAvailabilityError(err?.message || 'Failed to check availability');
+      setAvailable(null);
+    }
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    if (!session) {
+      router.push('/login');
+      return;
+    }
+
+    setLoading(true);
+    setError('');
+
+    try {
+      const body: any = {
+        ...reservation,
+        discountCode: discountCode || undefined,
+      };
+
+      if (bulk) {
+        // bulk booking by room type
+        body.bulk = true;
+        body.roomType = roomType || undefined;
+        body.quantity = quantity;
+      } else {
+        body.roomId = roomId;
+      }
+
+      const response = await fetch('/api/reservations', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(body),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        // If server reports a conflict (dates taken), run availability re-check and show friendly message
+        if (response.status === 409) {
+          // attempt to refresh availability for the selected dates
+          if (reservation.checkIn && reservation.checkOut) {
+            await checkAvailability(reservation.checkIn, reservation.checkOut);
+          }
+          setError(data.error || 'Selected dates are no longer available. Availability refreshed.');
+          return;
+        }
+
+        throw new Error(data.error || 'Something went wrong');
+      }
+
+      // For bulk bookings the API returns an array of reservations; redirect user to their reservations overview
+      if (data.reservations && Array.isArray(data.reservations)) {
+        router.push('/dashboard/reservations');
+      } else if (data.reservationId) {
+        router.push(`/payment/${data.reservationId}`);
+      } else if (data.reservation && data.reservation._id) {
+        router.push(`/payment/${data.reservation._id}`);
+      } else {
+        router.push('/dashboard/reservations');
+      }
+    } catch (error) {
+      setError(error instanceof Error ? error.message : 'Failed to create reservation');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const calculateTotal = () => {
+    if (!reservation.checkIn || !reservation.checkOut) return price;
+    
+    const start = new Date(reservation.checkIn);
+    const end = new Date(reservation.checkOut);
+    const nights = Math.ceil((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24));
+    
+    return price * nights;
+  };
+
+  const applyDiscount = async () => {
+    if (!discountCode || discountCode.trim().length === 0) {
+      setDiscountPreview({ discountAmount: 0, finalPrice: calculateTotal(), message: 'Enter a code' });
+      return;
+    }
+
+    const original = calculateTotal();
+    setApplying(true);
+    setDiscountPreview(null);
+    try {
+      const res = await fetch(`/api/discounts?code=${encodeURIComponent(discountCode.trim())}&price=${encodeURIComponent(String(original))}`);
+      const data = await res.json();
+      if (!res.ok) {
+        setDiscountPreview({ discountAmount: 0, finalPrice: original, message: data.error || 'Invalid code' });
+      } else {
+        setDiscountPreview({ discountAmount: data.discountAmount || 0, finalPrice: data.finalPrice, message: 'Code applied' });
+      }
+    } catch (e) {
+      setDiscountPreview({ discountAmount: 0, finalPrice: original, message: 'Failed to validate code' });
+    } finally {
+      setApplying(false);
+    }
+  };
+
+  useEffect(() => {
+    return () => {
+      if (debounceTimer.current) window.clearTimeout(debounceTimer.current);
+    };
+  }, []);
+  
+
+  return (
+    <form onSubmit={handleSubmit} className="space-y-4">
+      <div className="flex items-center gap-2">
+        <input id="bulk" type="checkbox" checked={bulk} onChange={(e) => setBulk(e.target.checked)} />
+        <label htmlFor="bulk" className="text-sm">Book multiple rooms of this type</label>
+      </div>
+
+      {bulk && (
+        <div className="flex gap-2 items-center">
+          <label className="text-sm">Quantity</label>
+          <input type="number" min={1} max={10} value={quantity} onChange={(e) => setQuantity(Math.max(1, Number(e.target.value)))} className="px-2 py-1 border rounded w-24" />
+          {availableCount !== null && <span className="text-sm text-gray-600">Available: {availableCount}</span>}
+        </div>
+      )}
+      <Input
+        type="date"
+        label="Check-in Date"
+        required
+        value={reservation.checkIn}
+        min={new Date().toISOString().split('T')[0]}
+        onChange={(e) => setReservation(prev => ({
+          ...prev,
+          checkIn: e.target.value
+        }))}
+      />
+
+      <Input
+        type="date"
+        label="Check-out Date"
+        required
+        value={reservation.checkOut}
+        min={reservation.checkIn || new Date().toISOString().split('T')[0]}
+        onChange={(e) => setReservation(prev => ({
+          ...prev,
+          checkOut: e.target.value
+        }))}
+      />
+
+      <Input
+        type="number"
+        label="Number of Guests"
+        required
+        min={1}
+        value={reservation.guests}
+        onChange={(e) => setReservation(prev => ({
+          ...prev,
+          guests: parseInt(e.target.value)
+        }))}
+      />
+
+      <div>
+        <label className="block text-sm font-medium text-gray-700 mb-1">
+          Special Requests
+        </label>
+        <textarea
+          className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-gold focus:border-gold"
+          rows={3}
+          value={reservation.specialRequests}
+          onChange={(e) => setReservation(prev => ({
+            ...prev,
+            specialRequests: e.target.value
+          }))}
+        />
+      </div>
+
+      <div className="flex gap-2 items-center">
+        <input
+          type="text"
+          placeholder="Discount code"
+          value={discountCode}
+          onChange={(e) => {
+            const v = e.target.value;
+            setDiscountCode(v);
+            if (debounceTimer.current) window.clearTimeout(debounceTimer.current);
+            debounceTimer.current = window.setTimeout(() => {
+              applyDiscount();
+              debounceTimer.current = null;
+            }, 600);
+          }}
+          onBlur={() => {
+            if (debounceTimer.current) {
+              window.clearTimeout(debounceTimer.current);
+              debounceTimer.current = null;
+            }
+            applyDiscount();
+          }}
+          className="px-3 py-2 border border-gray-300 rounded-md w-full"
+        />
+        <button type="button" onClick={applyDiscount} disabled={applying} className="px-4 py-2 bg-navy-blue text-white rounded-md">
+          {applying ? 'Checking...' : 'Apply'}
+        </button>
+      </div>
+
+      {discountPreview && (
+        <div className="text-sm text-gray-700">
+          <p>{discountPreview.message}</p>
+          <p>Discount: ${discountPreview.discountAmount?.toFixed?.(2)}</p>
+          <p className="font-semibold">Payable: ${discountPreview.finalPrice?.toFixed?.(2) ?? calculateTotal()}</p>
+        </div>
+      )}
+
+      {error && (
+        <p className="text-red-500 text-sm">{error}</p>
+      )}
+
+      <div className="border-t pt-4">
+        <div className="flex justify-between items-center mb-4">
+          <span className="text-gray-600">Total</span>
+          <span className="text-2xl font-bold text-navy-blue">
+            ${bulk ? (calculateTotal() * quantity) : calculateTotal()}
+          </span>
+        </div>
+        <Button
+          type="submit"
+          className="w-full"
+          isLoading={loading}
+        >
+          Reserve Now
+        </Button>
+      </div>
+    </form>
+  );
+}

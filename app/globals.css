@@ -1,0 +1,5 @@
+@import "tailwindcss";
+@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap');
+.input {
+  @apply w-full px-3 py-2 border border-white/40 bg-white/20 text-white rounded-md focus:outline-none focus:ring-yellow-400 focus:border-yellow-400 placeholder-gray-300;
+}
