@@ -123,7 +123,8 @@ export default function AdminPaymentsPage() {
               {payments.map((p: Payment, idx: number) => (
                 <tr key={p._id} className="border-t">
                   <td className="px-4 py-3 align-top">{idx + 1}</td>
-                  <td className="px-4 py-3 align-top">{p.reservation?._id || p.reservation}</td>
+                  {/* <td className="px-4 py-3 align-top">{p.reservation?._id || p.reservation}</td> */}
+                  <td className="px-4 py-3 align-top">{p.reservation?.bookingReference || p.reservation}</td>
                   <td className="px-4 py-3 align-top">${(p.amount || 0).toFixed(2)}</td>
                   <td className="px-4 py-3 align-top">{p.method}</td>
                   <td className="px-4 py-3 align-top">{p.card ? `${p.card.brand || ''} •••• ${p.card.last4 || ''}` : '-'}</td>
@@ -150,15 +151,16 @@ export default function AdminPaymentsPage() {
 
         {/* Detail drawer/modal */}
         {selected && (
+          <div className="flex">
           <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-40">
-            <div className="bg-white w-full max-w-2xl rounded shadow-lg p-6">
+            <div className="bg-white w-full max-w-2xl rounded shadow-lg p-6 ">
               <div className="flex justify-between items-center mb-4">
                 <h2 className="text-lg font-semibold">Payment details</h2>
                 <button onClick={() => setSelected(null)} className="text-gray-600">Close</button>
               </div>
               <div className="grid grid-cols-1 gap-3">
                 <div><strong>ID:</strong> {selected._id}</div>
-                <div><strong>Reservation:</strong> {selected.reservation?._id || selected.reservation}</div>
+                <div><strong>Reservation:</strong> {selected.reservation?.bookingReference || selected.reservation}</div>
                 <div><strong>Amount:</strong> ${Number(selected.amount || 0).toFixed(2)}</div>
                 <div><strong>Status:</strong> {selected.status}</div>
                 <div><strong>Method:</strong> {selected.method}</div>
@@ -175,6 +177,7 @@ export default function AdminPaymentsPage() {
                 <button onClick={() => setSelected(null)} className="px-4 py-2 bg-gray-200 rounded">Close</button>
               </div>
             </div>
+          </div>
           </div>
         )}
 

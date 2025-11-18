@@ -1,4 +1,4 @@
- 'use client'
+'use client'
 
 import Link from 'next/link';
 import Image from 'next/image';
@@ -7,7 +7,7 @@ import { useRouter } from 'next/navigation';
 import { Menu } from 'lucide-react';
 
 export default function Header() {
-  const menuItems = ["HOME","PACKAGES","ABOUT US","ROOMS","AMENITIES","CONTACT US"];
+  const menuItems = ["HOME", "PACKAGES", "ABOUT US", "ROOMS", "AMENITIES", "CONTACT US"];
   const [search, setSearch] = useState('');
   const [suggestions, setSuggestions] = useState<any[]>([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
@@ -106,7 +106,7 @@ export default function Header() {
         <div className="max-w-7xl mx-auto px-4 flex items-center justify-between h-12">
 
           {/* Desktop Menu */}
-          <nav className="hidden md:flex space-x-2 text-white font-medium">
+          <nav className="hidden md:flex flex-1 justify-center space-x-6 text-white font-medium whitespace-nowrap">
             {menuItems.map((item) => (
               <Link
                 key={item}
